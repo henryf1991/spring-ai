@@ -1,0 +1,33 @@
+name: Weaviate Integration Tests
+run-name: Weaviate Integration Tests
+
+# Throwaway workflow for validating the client6/gRPC migration (issue #7317)
+# on a fork. GitHub-hosted Linux runners ship with Docker, so Testcontainers
+# starts the Weaviate container with no extra setup. Not intended for upstream.
+
+on:
+  push:
+    branches:
+      - ci/weaviate-it
+  workflow_dispatch:
+
+jobs:
+  weaviate-it:
+    name: Weaviate store + autoconfigure ITs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'liberica'
+          cache: 'maven'
+
+      - name: Weaviate store integration tests
+        run: ./mvnw -B -ntp -am -pl vector-stores/spring-ai-weaviate-store -Pintegration-tests verify
+
+      - name: Weaviate autoconfigure integration tests
+        run: ./mvnw -B -ntp -am -pl auto-configurations/vector-stores/spring-ai-autoconfigure-vector-store-weaviate -Pintegration-tests verify
